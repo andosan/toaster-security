@@ -56,6 +56,14 @@
     </section>
 
     <section class="panel">
+      <h2>Naročniški projekti</h2>
+      <table class="projects">
+        <thead><tr><th>Projekt</th><th>Domena</th><th>Platforma</th><th>Stanje</th><th>SSL</th><th>Domena poteče</th><th>DNS</th><th>Varnostne glave</th></tr></thead>
+        <tbody id="projects"></tbody>
+      </table>
+    </section>
+
+    <section class="panel">
       <div class="panel-head">
         <h2>Dogodki</h2>
         <div class="filters">
@@ -69,6 +77,10 @@
             <option value="file_delete">brisanje</option>
             <option value="file_rename">preimenovanje</option>
             <option value="ip_blocked">blokiran IP</option>
+            <option value="site_down">stran ne deluje</option>
+            <option value="dns_critical_change">kritična sprememba DNS</option>
+            <option value="dns_changed">sprememba DNS</option>
+            <option value="ssl_expiring">SSL poteka</option>
             <option value="other">drugo</option>
           </select>
           <input id="f-q" placeholder="išči (pot, sporočilo) …">

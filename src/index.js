@@ -1,4 +1,4 @@
-import { loadConfig, loadRules } from './config.js';
+import { loadConfig, loadRules, loadProjects } from './config.js';
 import { Store } from './store/db.js';
 import { Engine } from './engine/engine.js';
 import { Notifier } from './alerts/notifier.js';
@@ -6,10 +6,12 @@ import { startSyslog } from './collector/syslog.js';
 import { startApi } from './api/server.js';
 import { normalize } from './parsers/index.js';
 import { parseCidr } from './util/ip.js';
+import { SiteMonitor } from './monitors/sites.js';
 
 const log = console;
 const config = loadConfig();
 const rules = loadRules();
+const projects = loadProjects();
 const cidrs = config.network.internalCidrs.map(parseCidr);
 const startedAt = Date.now();
 
@@ -30,6 +32,13 @@ function raiseAlert(a) {
 const engine = new Engine(rules, config, raiseAlert);
 engine.seedUserIps(store.knownUserIps());
 
+/** Skupna pot za vse dogodke: shrani → pravila → nadzorna plošča */
+function ingest(ev) {
+  ev.id = store.insertEvent(ev);
+  engine.process(ev);
+  notifier.broadcast('event', ev);
+}
+
 let lastEventAt = null;
 let silenceAlerted = false;
 
@@ -47,17 +56,28 @@ const stopSyslog = startSyslog(config.syslog, (line, addr) => {
   }
   try {
     const ev = normalize(line, addr, cidrs);
-    ev.id = store.insertEvent(ev);
     lastEventAt = ev.receivedAt;
     silenceAlerted = false;
-    engine.process(ev);
-    notifier.broadcast('event', ev);
+    ingest(ev);
   } catch (err) {
     log.error(`[collector] napaka pri obdelavi: ${err.message}`);
   }
 }, log);
 
-const api = startApi(config.api, { store, notifier, rules, config, startedAt }, log);
+const sites = new SiteMonitor(projects, store, (partial) => {
+  try {
+    const now = Date.now();
+    ingest({
+      receivedAt: now, ts: new Date(now).toISOString(), severity: null,
+      user: null, ip: null, ipInternal: null, ...partial,
+    });
+  } catch (err) {
+    log.error(`[sites] napaka pri obdelavi: ${err.message}`);
+  }
+}, log);
+sites.start();
+
+const api = startApi(config.api, { store, notifier, rules, config, projects, startedAt }, log);
 
 // Periodična opravila
 const timers = [
@@ -85,11 +105,12 @@ const timers = [
   }, 60_000),
 ];
 
-log.info(`[toaster] Toaster Security teče. Pravil: ${rules.length}, uporabnikov: ${(config.users ?? []).length}`);
+log.info(`[toaster] Toaster Security teče. Pravil: ${rules.length}, uporabnikov: ${(config.users ?? []).length}, projektov: ${projects.length}`);
 
 function shutdown() {
   log.info('[toaster] Ustavljam ...');
   timers.forEach(clearInterval);
+  sites.stop();
   stopSyslog();
   api.close();
   store.close();

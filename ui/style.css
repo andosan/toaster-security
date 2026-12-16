@@ -86,6 +86,13 @@ td.num { text-align: right; font-variant-numeric: tabular-nums; }
 .tag.file_rename { background: #3a311b; color: #f3d27b; }
 .tag.role-admin { background: #3a2a14; color: var(--accent); }
 .people td.num { text-align: right; }
+.muted { color: var(--muted); }
+.good { color: var(--ok); }
+.warnc { color: var(--medium); }
+.bad { color: var(--critical); font-weight: 600; }
+.projects a { color: var(--text); text-decoration: none; border-bottom: 1px dotted var(--muted); }
+.tag.site_down, .tag.ssl_critical, .tag.domain_critical, .tag.dns_critical_change { background: #3a1f22; color: #ff9b9e; }
+.tag.site_up { background: #1d3527; color: #8de0ae; }
 .unknown-user { color: var(--critical); font-weight: 600; }
 
 @media (max-width: 1000px) {

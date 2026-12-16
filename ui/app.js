@@ -4,6 +4,8 @@ const ACTION_LABEL = {
   login_success: 'prijava ✓', login_fail: 'prijava ✗', logout: 'odjava', share_access: 'dostop do mape',
   file_read: 'branje', file_write: 'pisanje', file_delete: 'brisanje', file_rename: 'preimenovanje',
   file_other: 'datoteka', ip_blocked: 'blokiran IP', other: 'drugo',
+  site_down: 'stran ne deluje', site_up: 'stran deluje', ssl_expiring: 'SSL poteka', ssl_critical: 'SSL kritično',
+  domain_expiring: 'domena poteka', domain_critical: 'domena kritično', dns_changed: 'sprememba DNS', dns_critical_change: 'DNS kritično',
 };
 
 let knownUsers = new Set();
@@ -99,11 +101,51 @@ async function loadEvents() {
       <td>${userCell(e.user)}</td>
       <td class="${e.ip_internal === 0 ? 'ext' : ''}">${esc(e.ip)}</td>
       <td>${esc(e.protocol)}</td>
-      <td class="msg">${esc(e.path ?? e.message)}</td>
+      <td class="msg">${esc(e.source === 'site-monitor' ? e.message : (e.path ?? e.message))}</td>
     </tr>`).join('');
 }
 
-const refreshAll = () => Promise.all([loadSummary(), loadAlerts(), loadEvents(), loadPeople()]).catch(showDown);
+function daysCell(d, warn, crit, extra = '') {
+  if (d === null || d === undefined) return `<span class="muted">${extra || '–'}</span>`;
+  const cls = d <= crit ? 'bad' : d <= warn ? 'warnc' : 'good';
+  return `<span class="${cls}">${d} dni</span>`;
+}
+
+async function loadProjects() {
+  const projects = await api('/api/projects');
+  if (!projects.length) {
+    $('projects').innerHTML = '<tr><td colspan="8" class="muted">Ni projektov. Dodaj jih v config/projects.json (glej config/projects.example.json).</td></tr>';
+    return;
+  }
+  $('projects').innerHTML = projects.flatMap((p) => p.domains.map((d, i) => {
+    const h = d.http;
+    const status = !h ? '<span class="muted">čakam …</span>'
+      : h.down ? `<span class="bad">● ne deluje</span> <span class="muted">${esc(h.error ?? 'HTTP ' + h.status)}</span>`
+      : h.ok ? `<span class="good">● deluje</span> <span class="muted">${h.ms} ms</span>`
+      : `<span class="warnc">● napaka</span> <span class="muted">${esc(h.error ?? 'HTTP ' + h.status)}</span>`;
+    const tlsCell = d.tls?.error && !d.tls.validTo ? `<span class="bad">${esc(d.tls.error)}</span>`
+      : d.tls && d.tls.authorized === false ? `<span class="bad">neveljaven</span>`
+      : daysCell(d.tls?.daysLeft, 14, 3);
+    const dnsCell = !d.dns ? '<span class="muted">–</span>'
+      : d.dns.lastChange ? `<span class="warnc" title="${esc(d.dns.changes.map((c) => c.record).join(', '))}">spremenjeno ${ago(d.dns.lastChange)}</span>`
+      : '<span class="good">brez sprememb</span>';
+    const hdr = h?.headers;
+    const hdrCount = hdr ? Object.values(hdr).filter(Boolean).length : null;
+    const hdrCell = hdr ? `<span class="${hdrCount >= 4 ? 'good' : hdrCount >= 2 ? 'warnc' : 'bad'}" title="${esc(Object.entries(hdr).map(([k, v]) => (v ? '✓ ' : '✗ ') + k).join('\n'))}">${hdrCount}/${Object.keys(hdr).length}</span>` : '<span class="muted">–</span>';
+    return `<tr>
+      <td>${i === 0 ? `<strong>${esc(p.name)}</strong>` : ''}</td>
+      <td><a href="https://${esc(d.domain)}" target="_blank" rel="noopener">${esc(d.domain)}</a></td>
+      <td>${i === 0 && p.platform ? `<span class="tag">${esc(p.platform)}</span>` : ''}</td>
+      <td>${status}</td>
+      <td>${tlsCell}</td>
+      <td>${daysCell(d.registration?.daysLeft, 30, 7, d.registration?.note ? 'ni podatka' : '')}</td>
+      <td>${dnsCell}</td>
+      <td>${hdrCell}</td>
+    </tr>`;
+  })).join('');
+}
+
+const refreshAll = () => Promise.all([loadSummary(), loadAlerts(), loadEvents(), loadPeople(), loadProjects()]).catch(showDown);
 function showDown() {
   $('status').className = 'status down';
   $('status-text').textContent = 'Ni povezave z zbiralnikom';

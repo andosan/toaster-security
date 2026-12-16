@@ -75,7 +75,7 @@ export class Engine {
       createdAt: now,
       ruleId: rule.id,
       severity: rule.severity,
-      title: fill(rule.title, { user: last.user, ip: last.ip, path: last.path, ...vars }),
+      title: fill(rule.title, { user: last.user, ip: last.ip, path: last.path, host: last.host, app: last.app, message: last.message, ...vars }),
       groupKey: key,
       eventCount: events.length,
       eventIds: events.map((e) => e.id).filter((id) => id !== undefined),
@@ -108,7 +108,7 @@ export class Engine {
 
       if (rule.type === 'match') {
         // ključ brez poti: 60 zašifriranih datotek = 1 alarm (cooldown), ne 60
-        const key = `${rule.id}|${ev.ip ?? ''}|${ev.user ?? ''}`;
+        const key = `${rule.id}|${ev.ip ?? ''}|${ev.user ?? ''}|${ev.host ?? ''}`;
         if (!this.inCooldown(key, now)) this.fire(rule, key, now, [ev], { count: 1 });
         continue;
       }

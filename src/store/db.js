@@ -33,6 +33,14 @@ export class Store {
         ack_note TEXT
       );
       CREATE INDEX IF NOT EXISTS idx_alerts_created ON alerts(created_at);
+
+      CREATE TABLE IF NOT EXISTS site_state (
+        domain TEXT NOT NULL,
+        check_name TEXT NOT NULL,
+        data TEXT NOT NULL,
+        updated_at INTEGER NOT NULL,
+        PRIMARY KEY (domain, check_name)
+      );
     `);
 
     this.stmt = {
@@ -44,6 +52,9 @@ export class Store {
         VALUES (?, ?, ?, ?, ?, ?, ?)`),
       ack: this.db.prepare(`UPDATE alerts SET acknowledged = 1, ack_at = ?, ack_note = ? WHERE id = ?`),
       getAlert: this.db.prepare(`SELECT * FROM alerts WHERE id = ?`),
+      getSite: this.db.prepare(`SELECT data, updated_at FROM site_state WHERE domain = ? AND check_name = ?`),
+      setSite: this.db.prepare(`INSERT INTO site_state (domain, check_name, data, updated_at) VALUES (?, ?, ?, ?)
+        ON CONFLICT(domain, check_name) DO UPDATE SET data = excluded.data, updated_at = excluded.updated_at`),
     };
   }
 
@@ -150,6 +161,21 @@ export class Store {
         distinctIps24h: c.ips ?? 0,
       };
     });
+  }
+
+  getSiteState(domain, check) {
+    const r = this.stmt.getSite.get(domain, check);
+    return r ? { data: JSON.parse(r.data), updatedAt: r.updated_at } : null;
+  }
+
+  setSiteState(domain, check, data) {
+    this.stmt.setSite.run(domain, check, JSON.stringify(data), Date.now());
+  }
+
+  /** Vsa stanja za domeno: { http: {...}, tls: {...}, domain: {...}, dns: {...} } */
+  siteStates(domain) {
+    const rows = this.db.prepare(`SELECT check_name, data, updated_at FROM site_state WHERE domain = ?`).all(domain);
+    return Object.fromEntries(rows.map((r) => [r.check_name, { ...JSON.parse(r.data), checkedAt: r.updated_at }]));
   }
 
   prune(retentionDays) {

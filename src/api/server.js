@@ -57,7 +57,7 @@ async function readBody(req) {
  * API + statični UI. Privzeto posluša samo na 127.0.0.1. Za dostop z drugih naprav
  * nastavi api.host = "0.0.0.0" in api.token (obvezno).
  */
-export function startApi({ host, port }, { store, notifier, rules, config, startedAt }, log = console) {
+export function startApi({ host, port }, { store, notifier, rules, config, projects = [], startedAt }, log = console) {
   const server = http.createServer(async (req, res) => {
     try {
       // Zaščita pred tem, da bi tuja spletna stran v brskalniku klicala naš API
@@ -119,6 +119,13 @@ export function startApi({ host, port }, { store, notifier, rules, config, start
         }));
       }
       if (p === '/api/rules' && req.method === 'GET') return json(res, 200, rules);
+      if (p === '/api/projects' && req.method === 'GET') {
+        return json(res, 200, projects.map((pr) => ({
+          name: pr.name,
+          platform: pr.platform ?? null,
+          domains: pr.domains.map((d) => ({ domain: d, ...store.siteStates(d.toLowerCase()) })),
+        })));
+      }
       if (p === '/api/users' && req.method === 'GET') return json(res, 200, config.users ?? []);
       if (p === '/api/users/activity' && req.method === 'GET') {
         return json(res, 200, store.userActivity(config.users ?? [], Date.now() - 86_400_000));

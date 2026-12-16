@@ -1,0 +1,18 @@
+[
+  {
+    "name": "Klient A – spletna stran",
+    "platform": "webflow",
+    "domains": ["klient-a.si"]
+  },
+  {
+    "name": "Klient B – aplikacija",
+    "platform": "vercel+supabase",
+    "domains": ["klient-b.com", "app.klient-b.com"]
+  },
+  {
+    "name": "Klient C",
+    "platform": "hostinger",
+    "domains": ["klient-c.si"],
+    "url": "https://www.klient-c.si"
+  }
+]

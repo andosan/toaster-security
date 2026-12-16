@@ -24,6 +24,13 @@ export function loadConfig() {
   return cfg;
 }
 
+/** Naročniški projekti (config/projects.json). Manjka datoteka = prazen seznam. */
+export function loadProjects() {
+  const p = process.env.TOASTER_PROJECTS ?? join(ROOT, 'config', 'projects.json');
+  if (!existsSync(p)) return [];
+  return JSON.parse(readFileSync(p, 'utf8'));
+}
+
 export function loadRules() {
   return JSON.parse(readFileSync(join(ROOT, 'config', 'rules.json'), 'utf8'));
 }

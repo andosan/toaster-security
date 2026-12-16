@@ -97,6 +97,29 @@ Za popolno zasebnost lahko ntfy kasneje poganjata kar na NAS-u.
 | `nas-blocked-ip` | NAS je sam blokiral napadalca |
 | `nas-silent` | NAS ne pošilja dnevnikov (izklop ali prikrivanje) |
 
+## Naročniški projekti (faza 2)
+
+Seznam projektov je v `config/projects.json` (vzorec: `config/projects.example.json`):
+
+```json
+[
+  { "name": "Klient A", "platform": "webflow", "domains": ["klient-a.si"] },
+  { "name": "Klient C", "platform": "hostinger", "domains": ["klient-c.si"], "url": "https://www.klient-c.si" }
+]
+```
+
+`url` nastavi, kadar stran teče samo na `www.` (glavna domena nima naslova).
+
+| Preverjanje | Pogostost | Alarm |
+|---|---|---|
+| Dosegljivost (HTTP) | 5 min | stran ne deluje 2 preverjanji zapored (high), spet deluje (low) |
+| SSL certifikat | 12 h | ≤ 14 dni (medium), ≤ 3 dni ali neveljaven (high) |
+| Registracija domene (RDAP) | 12 h | ≤ 30 dni (medium), ≤ 7 dni (critical). Nekatere končnice (npr. .io) RDAP ne podpirajo |
+| DNS | 1 h | sprememba NS/MX/SPF/DMARC (high, možna ugrabitev domene ali pošte), A/AAAA/www (low) |
+| Varnostne glave | 5 min | samo prikaz na plošči (HSTS, CSP, X-Frame-Options …) |
+
+Ob prvem zagonu se DNS stanje samo zapomni (brez alarma).
+
 ## Preverjanje parserja
 
 Vzorci za Synology (`src/parsers/synology.js`) so narejeni po znanih formatih DSM 7.
@@ -114,5 +137,6 @@ nekaj takih vrstic, da dodamo vzorec.
 ## Načrt
 
 - [x] Faza 1: NAS: prijave, dostopi, ransomware, admini, namizna app, ntfy
-- [ ] Faza 2: naročniški projekti: Vercel, Supabase, Webflow, Hostinger (glej spodaj)
+- [x] Faza 2a: strani naročnikov: dosegljivost, SSL, potek domene, DNS, varnostne glave
+- [ ] Faza 2b: konektorji: Supabase (RLS, prijave), Vercel (deployi, ekipa), Webflow, Hostinger
 - [ ] Faza 3: GeoIP (država IP-ja), ugled IP-ja (AbuseIPDB / CrowdSec), stanje Defenderja na PC-jih
