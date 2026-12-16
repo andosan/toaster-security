@@ -1,0 +1,16 @@
+{
+  "name": "toaster-security",
+  "version": "0.1.0",
+  "description": "Nadzor dostopov do NAS-a in zaznavanje varnostnih groženj",
+  "type": "module",
+  "private": true,
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "start": "node src/index.js",
+    "simulate": "node tools/simulate.js",
+    "test": "node --test tests/",
+    "desktop": "cd desktop && npm start"
+  }
+}

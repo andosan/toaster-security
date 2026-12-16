@@ -1,0 +1,145 @@
+[
+  {
+    "id": "external-login-success",
+    "type": "match",
+    "severity": "high",
+    "title": "Uspešna prijava od zunaj: {user} z {ip}",
+    "when": { "action": ["login_success"], "ipScope": "external" }
+  },
+  {
+    "id": "unknown-user-login",
+    "type": "match",
+    "severity": "critical",
+    "title": "Uspešna prijava NEZNANEGA uporabnika: {user} z {ip}",
+    "when": { "action": ["login_success", "share_access"], "unknownUser": true }
+  },
+  {
+    "id": "unknown-user-attempt",
+    "type": "match",
+    "severity": "medium",
+    "title": "Poskus prijave z neznanim uporabnikom: {user} z {ip}",
+    "when": { "action": ["login_fail"], "unknownUser": true }
+  },
+  {
+    "id": "admin-login",
+    "type": "match",
+    "severity": "low",
+    "title": "Admin prijava: {user} z {ip}",
+    "when": { "action": ["login_success"], "roles": ["admin"] }
+  },
+  {
+    "id": "admin-new-ip",
+    "type": "match",
+    "severity": "high",
+    "title": "Admin {user} se je prijavil z NOVEGA IP-ja {ip}",
+    "when": { "action": ["login_success"], "roles": ["admin"], "newIpForUser": true }
+  },
+  {
+    "id": "user-new-ip",
+    "type": "match",
+    "severity": "medium",
+    "title": "{user} se je prijavil(a) z novega IP-ja {ip}",
+    "when": { "action": ["login_success"], "roles": ["family", "employee"], "newIpForUser": true }
+  },
+  {
+    "id": "default-account-use",
+    "type": "match",
+    "severity": "high",
+    "title": "Uporaba privzetega računa '{user}' z {ip} (napadalci ga najprej poskusijo)",
+    "when": { "action": ["login_success", "login_fail"], "users": ["admin", "root", "guest", "administrator"] }
+  },
+  {
+    "id": "employee-off-hours-files",
+    "type": "threshold",
+    "severity": "medium",
+    "title": "Zaposleni dostopa do datotek izven delovnega časa: {user} ({count} dostopov)",
+    "when": { "action": ["file_read", "file_write", "file_delete", "file_rename"], "roles": ["employee"], "offHours": true },
+    "groupBy": "user",
+    "count": 20,
+    "windowSeconds": 600
+  },
+  {
+    "id": "brute-force",
+    "type": "threshold",
+    "severity": "high",
+    "title": "Brute-force: {count} neuspelih prijav z {ip}",
+    "when": { "action": ["login_fail"] },
+    "groupBy": "ip",
+    "count": 5,
+    "windowSeconds": 300
+  },
+  {
+    "id": "external-file-access",
+    "type": "match",
+    "severity": "high",
+    "title": "Dostop do datotek z zunanjega IP-ja: {user} z {ip}",
+    "when": {
+      "action": ["share_access", "file_read", "file_write", "file_delete", "file_rename"],
+      "ipScope": "external"
+    }
+  },
+  {
+    "id": "off-hours-login",
+    "type": "match",
+    "severity": "medium",
+    "title": "Prijava izven delovnega časa: {user} z {ip}",
+    "when": { "action": ["login_success"], "offHours": true }
+  },
+  {
+    "id": "mass-delete",
+    "type": "threshold",
+    "severity": "critical",
+    "title": "Množično brisanje: {user} je izbrisal {count} datotek",
+    "when": { "action": ["file_delete"] },
+    "groupBy": "user",
+    "count": 50,
+    "windowSeconds": 120
+  },
+  {
+    "id": "mass-rename",
+    "type": "threshold",
+    "severity": "critical",
+    "title": "Množično preimenovanje (možen ransomware): {user}, {count} datotek",
+    "when": { "action": ["file_rename"] },
+    "groupBy": "user",
+    "count": 50,
+    "windowSeconds": 120
+  },
+  {
+    "id": "mass-download",
+    "type": "threshold",
+    "severity": "high",
+    "title": "Množičen prenos (možna kraja podatkov): {user}, {count} datotek",
+    "when": { "action": ["file_read"] },
+    "groupBy": "user",
+    "count": 200,
+    "windowSeconds": 300
+  },
+  {
+    "id": "ransomware-extension",
+    "type": "match",
+    "severity": "critical",
+    "title": "Sumljiva končnica datoteke (ransomware?): {path}",
+    "when": {
+      "action": ["file_write", "file_rename"],
+      "pathRegex": "\\.(locked|encrypted|crypt|crypted|enc|lockbit|ryk|wncry|wcry|cerber|locky|zepto|odin|aesir|thor|zzzzz|micro|vvv|ecc|ezz|exx|xyz|aaa|abc|ccc|kraken|darkness|nochance|deadbolt)$"
+    }
+  },
+  {
+    "id": "ransom-note",
+    "type": "match",
+    "severity": "critical",
+    "title": "Možno sporočilo za odkupnino: {path}",
+    "when": {
+      "action": ["file_write"],
+      "pathRegex": "(readme|how_to|how-to|restore|decrypt|recover)[^/\\\\]*(files|decrypt|restore)[^/\\\\]*\\.(txt|html|hta)$"
+    }
+  },
+  {
+    "id": "nas-blocked-ip",
+    "type": "match",
+    "severity": "medium",
+    "title": "NAS je blokiral IP {ip}",
+    "when": { "action": ["ip_blocked"] }
+  }
+]

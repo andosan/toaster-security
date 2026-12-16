@@ -1,0 +1,23 @@
+{
+  "name": "toaster-security-desktop",
+  "productName": "Toaster Security",
+  "version": "0.1.0",
+  "description": "Namizna aplikacija za Toaster Security",
+  "main": "main.js",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win nsis"
+  },
+  "devDependencies": {
+    "electron": "^39.0.0",
+    "electron-builder": "^26.0.0"
+  },
+  "build": {
+    "appId": "si.toaster.security",
+    "productName": "Toaster Security",
+    "files": ["main.js", "preload.js", "setup.html", "error.html"],
+    "win": { "target": "nsis" },
+    "nsis": { "oneClick": true, "perMachine": false }
+  }
+}

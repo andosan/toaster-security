@@ -1,0 +1,16 @@
+# Na Synology: Container Manager → Projekt → Ustvari → izberi to mapo.
+# Pred zagonom ustvari config/config.local.json (glej README, korak 2).
+#
+# network_mode: host, ker NAS pošilja dnevnike sam sebi (127.0.0.1) in ker bi
+# Docker NAT sicer skril pravi izvorni IP (syslog.allowedSources ne bi delal).
+# Zato v config.local.json nastavi syslog vrata 5514 (514 lahko uporablja DSM).
+services:
+  toaster:
+    build: .
+    container_name: toaster-security
+    restart: unless-stopped
+    network_mode: host
+    volumes:
+      - ./data:/app/data
+      - ./config/config.local.json:/app/config/config.local.json:ro
+      - ./config/rules.json:/app/config/rules.json:ro

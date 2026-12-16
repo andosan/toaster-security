@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="sl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Toaster Security</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <span class="logo">🍞</span>
+      <div>
+        <h1>Toaster Security</h1>
+        <p class="sub">Nadzor NAS-a</p>
+      </div>
+    </div>
+    <div class="status" id="status"><span class="dot"></span><span id="status-text">Povezujem …</span></div>
+  </header>
+
+  <main>
+    <section class="cards">
+      <div class="card" id="card-unacked"><span class="label">Nepotrjeni alarmi</span><span class="value" id="s-unacked">–</span></div>
+      <div class="card"><span class="label">Kritični / visoki (24 h)</span><span class="value" id="s-crit">–</span></div>
+      <div class="card"><span class="label">Neuspele prijave (24 h)</span><span class="value" id="s-fails">–</span></div>
+      <div class="card"><span class="label">Dogodki (24 h)</span><span class="value" id="s-events">–</span></div>
+    </section>
+
+    <div class="grid">
+      <section class="panel alerts">
+        <div class="panel-head">
+          <h2>Alarmi</h2>
+          <label class="toggle"><input type="checkbox" id="only-unacked" checked> samo nepotrjeni</label>
+        </div>
+        <ul id="alerts" class="alert-list"></ul>
+      </section>
+
+      <aside class="side">
+        <section class="panel">
+          <h2>Zunanji IP-ji (24 h)</h2>
+          <table class="mini"><tbody id="ext-ips"></tbody></table>
+        </section>
+        <section class="panel">
+          <h2>Neznani / drugi računi (24 h)</h2>
+          <table class="mini"><tbody id="users"></tbody></table>
+        </section>
+      </aside>
+    </div>
+
+    <section class="panel">
+      <h2>Dovoljeni uporabniki</h2>
+      <table class="people">
+        <thead><tr><th>Uporabnik</th><th>Vloga</th><th>Zadnja prijava</th><th>Z IP-ja</th><th>Prijave 24 h</th><th>Neuspele 24 h</th><th>Datotečne akcije 24 h</th><th>Brisanja 24 h</th></tr></thead>
+        <tbody id="people"></tbody>
+      </table>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head">
+        <h2>Dogodki</h2>
+        <div class="filters">
+          <select id="f-action">
+            <option value="">vse akcije</option>
+            <option value="login_success">prijava ✓</option>
+            <option value="login_fail">prijava ✗</option>
+            <option value="share_access">dostop do mape</option>
+            <option value="file_read">branje</option>
+            <option value="file_write">pisanje</option>
+            <option value="file_delete">brisanje</option>
+            <option value="file_rename">preimenovanje</option>
+            <option value="ip_blocked">blokiran IP</option>
+            <option value="other">drugo</option>
+          </select>
+          <input id="f-q" placeholder="išči (pot, sporočilo) …">
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table class="events">
+          <thead><tr><th>Čas</th><th>Akcija</th><th>Uporabnik</th><th>IP</th><th>Protokol</th><th>Pot / sporočilo</th></tr></thead>
+          <tbody id="events"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script src="/app.js" type="module"></script>
+</body>
+</html>

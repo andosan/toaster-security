@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="sl">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'">
+  <title>Toaster Security – povezava</title>
+  <style>
+    body { margin: 0; padding: 28px; background: #0f1216; color: #e6e9ee; font-family: "Segoe UI", system-ui, sans-serif; font-size: 14px; }
+    h1 { font-size: 20px; margin: 0 0 4px; }
+    p { color: #8b94a3; margin: 0 0 22px; }
+    label { display: block; margin: 14px 0 6px; color: #8b94a3; font-size: 12px; }
+    input[type=text], input[type=password] { width: 100%; box-sizing: border-box; padding: 9px 10px; background: #1c2129; color: #e6e9ee; border: 1px solid #262c35; border-radius: 6px; font: inherit; }
+    .check { display: flex; gap: 8px; align-items: center; margin-top: 16px; color: #e6e9ee; font-size: 13px; }
+    button { margin-top: 24px; width: 100%; padding: 10px; background: #f0a63a; color: #111; border: 0; border-radius: 6px; font: inherit; font-weight: 600; cursor: pointer; }
+    .err { color: #ff9b9e; margin-top: 12px; min-height: 18px; }
+  </style>
+</head>
+<body>
+  <h1>🍞 Toaster Security</h1>
+  <p>Poveži se na zbiralnik (teče na NAS-u ali strežniku).</p>
+  <form id="f">
+    <label for="url">Naslov zbiralnika</label>
+    <input type="text" id="url" placeholder="http://192.168.1.2:8765" required>
+    <label for="token">Žeton za dostop</label>
+    <input type="password" id="token" placeholder="api.token iz config.local.json">
+    <label class="check"><input type="checkbox" id="autostart" checked> Zaženi ob prijavi v Windows (za sprotna obvestila)</label>
+    <button type="submit">Poveži</button>
+    <div class="err" id="err"></div>
+  </form>
+  <script>
+    const $ = (id) => document.getElementById(id);
+    window.toaster.getSettings().then((s) => {
+      if (s.serverUrl) $('url').value = s.serverUrl;
+      if (s.token) $('token').value = s.token;
+      if (s.serverUrl) $('autostart').checked = s.autostart;
+    });
+    $('f').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      $('err').textContent = '';
+      try {
+        await window.toaster.saveSettings({ serverUrl: $('url').value.trim(), token: $('token').value, autostart: $('autostart').checked });
+      } catch (err) {
+        $('err').textContent = 'Neveljaven naslov: ' + err.message.replace(/^Error invoking remote method '[^']+': /, '');
+      }
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="sl">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'">
+  <title>Toaster Security – ni povezave</title>
+  <style>
+    body { margin: 0; padding: 60px; background: #0f1216; color: #e6e9ee; font-family: "Segoe UI", system-ui, sans-serif; }
+    .box { max-width: 520px; margin: 0 auto; background: #171b21; border: 1px solid #e5484d; border-radius: 10px; padding: 24px 28px; }
+    h1 { font-size: 20px; margin-top: 0; }
+    p { color: #8b94a3; }
+    code { color: #f0a63a; }
+    button { padding: 9px 16px; background: #f0a63a; color: #111; border: 0; border-radius: 6px; font: inherit; font-weight: 600; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <div class="box">
+    <h1>⚠ Ni povezave z zbiralnikom</h1>
+    <p>Naslov: <code id="server"></code></p>
+    <p id="error"></p>
+    <p>Preveri, ali NAS teče in ali si v domačem omrežju. Če si na poti, preveri, ali je <strong>Tailscale</strong> vklopljen.
+       Aplikacija bo samodejno poskusila znova vsakih 30 s.</p>
+    <button id="retry">Poskusi znova</button>
+  </div>
+  <script>
+    const q = new URLSearchParams(location.search);
+    const server = q.get('server') ?? '';
+    document.getElementById('server').textContent = server;
+    document.getElementById('error').textContent = q.get('error') ?? '';
+    document.getElementById('retry').onclick = () => { if (/^https?:\/\//.test(server)) location.href = server; };
+  </script>
+</body>
+</html>

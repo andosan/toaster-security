@@ -1,0 +1,39 @@
+{
+  "syslog": {
+    "host": "0.0.0.0",
+    "udpPort": 514,
+    "tcpPort": 514,
+    "allowedSources": []
+  },
+  "api": {
+    "host": "127.0.0.1",
+    "port": 8765,
+    "token": ""
+  },
+  "network": {
+    "internalCidrs": ["10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16", "127.0.0.0/8", "100.64.0.0/10"]
+  },
+  "users": [
+    { "name": "majda", "role": "family" },
+    { "name": "eva", "role": "employee" },
+    { "name": "marko", "role": "admin" }
+  ],
+  "workHours": {
+    "days": [1, 2, 3, 4, 5],
+    "start": "07:00",
+    "end": "19:00"
+  },
+  "alerts": {
+    "cooldownMinutes": 10,
+    "silenceMinutes": 60,
+    "webhookUrl": "",
+    "webhookMinSeverity": "high",
+    "ntfyUrl": "",
+    "ntfyToken": "",
+    "ntfyMinSeverity": "high"
+  },
+  "storage": {
+    "dbPath": "data/toaster.db",
+    "retentionDays": 90
+  }
+}
